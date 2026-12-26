@@ -2,7 +2,7 @@
   "use strict";
 
   const DESKTOP_FRAMES = 105;
-  const MOBILE_FRAMES = 100;
+  const MOBILE_FRAMES = 96;
   const FREE_GIFT_THRESHOLD = 1399;
 
   // Core DOM refs
@@ -75,18 +75,16 @@
 
   function frameUrl(targetMode, index, useUpscaled = true) {
     const padded = String(index + 1).padStart(3, "0");
-    if (useUpscaled) {
-      return targetMode === "mobile"
-        ? `./phone/ezgif-frame-${padded}.webp`
-        : `./laptop/ezgif-frame-${padded}.webp`;
+    if (targetMode === "mobile") {
+      return `./mobile/ezgif-frame-${padded}.webp`;
     }
-    return targetMode === "mobile"
-      ? `./phone/ezgif-frame-${padded}.jpg`
+    return useUpscaled
+      ? `./laptop/ezgif-frame-${padded}.webp`
       : `./ezgif-frame-${padded}.jpg`;
   }
 
   function getBackdropColor() {
-    return mode === "mobile" ? "#EAE6DA" : "#ECEEE3";
+    return mode === "mobile" ? "#EDEBDC" : "#ECEEE3";
   }
 
   function resizeCanvas() {
@@ -230,7 +228,7 @@
       };
       img.onerror = () => {
         if (myToken !== loadToken) return;
-        if (!img.dataset.fallback) {
+        if (mode !== "mobile" && !img.dataset.fallback) {
           img.dataset.fallback = "1";
           img.src = frameUrl(mode, idx, false);
           return;
