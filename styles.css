@@ -1,22 +1,22 @@
 :root {
-  /* Scroll hero warm editorial palette */
-  --bg: #eceee3;
+  /* Sampled exact warm linen cream palette from attached swatch (#E6E0CE) */
+  --bg: #e6e0ce;
   --bg-mobile: #edebdc;
-  --bg-bridge: #f4f4ef;
+  --bg-bridge: #e6e0ce;
   --terracotta: #b85832;
   --terracotta-dark: #9c4726;
 
-  /* Clinical minimalist store palette */
-  --surface: #f9f9fa;
-  --surface-low: #f3f3f4;
-  --surface-card: #eeeeef;
+  /* Blended store surface palette (cards stay crisp #ffffff) */
+  --surface: #e6e0ce;
+  --surface-low: #dfd8c4;
+  --surface-card: #d8d0ba;
   --ink: #1a1c1d;
   --ink-deep: #000000;
-  --ink-muted: #5e5e5e;
-  --ink-soft: #848484;
-  --outline: #7e7576;
-  --line: #cfc4c5;
-  --line-soft: rgba(26, 28, 29, 0.14);
+  --ink-muted: #524d43;
+  --ink-soft: #756e61;
+  --outline: #6f685c;
+  --line: rgba(26, 28, 29, 0.2);
+  --line-soft: rgba(26, 28, 29, 0.12);
   --primary-container: #1b1b1b;
 
   --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
@@ -160,7 +160,7 @@ img {
 }
 
 .site-header.is-store {
-  background: rgba(249, 249, 250, 0.94);
+  background: rgba(230, 224, 206, 0.94);
   border-bottom-color: var(--line);
 }
 
@@ -457,13 +457,266 @@ img {
 }
 
 /* =========================================
-   2. BEST SELLERS
-   Smoothly transitions #ECEEE3 cream -> #F9F9FA clinical surface
+   2. OUR DISCOUNTED PRODUCTS COVERFLOW STAGE
+   Matches user sketch with background-removed cutouts, shadows & reflections
+========================================= */
+.discounted-section {
+  position: relative;
+  background: linear-gradient(180deg, #eceee3 0%, var(--bg) 22%, var(--bg) 100%);
+  padding: clamp(56px, 7vw, 96px) 0 clamp(44px, 6vw, 72px);
+  overflow: hidden;
+}
+
+.is-terracotta-kicker {
+  color: var(--terracotta);
+}
+
+.disc-heading-wrap {
+  text-align: center;
+  margin-bottom: clamp(20px, 3.5vw, 36px);
+}
+
+.disc-showcase {
+  max-width: 1080px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.disc-active-meta {
+  min-height: 58px;
+  margin-bottom: 8px;
+}
+
+.disc-active-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-deep);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.disc-active-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  transition: opacity 0.3s ease;
+}
+
+.disc-active-meta.is-changing .disc-active-title,
+.disc-active-meta.is-changing .disc-active-sub {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.disc-stage {
+  position: relative;
+  height: clamp(290px, 42vw, 410px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.disc-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.disc-slide {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: clamp(165px, 24vw, 250px);
+  height: clamp(230px, 33vw, 335px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: center bottom;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.55s ease;
+  will-change: transform, opacity, filter;
+  cursor: pointer;
+}
+
+.disc-slide img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 68%, rgba(230, 224, 206, 0.2));
+  pointer-events: none;
+}
+
+.disc-slide.is-center {
+  z-index: 5;
+  opacity: 1;
+  filter: none;
+  transform: translateX(-50%) scale(1.06);
+  cursor: default;
+}
+
+.disc-slide.is-prev {
+  z-index: 3;
+  opacity: 0.62;
+  filter: blur(0.4px) saturate(0.9);
+  transform: translateX(calc(-50% - clamp(165px, 27vw, 340px))) scale(0.7);
+}
+
+.disc-slide.is-next {
+  z-index: 3;
+  opacity: 0.62;
+  filter: blur(0.4px) saturate(0.9);
+  transform: translateX(calc(-50% + clamp(165px, 27vw, 340px))) scale(0.7);
+}
+
+.disc-slide.is-hidden-left {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(-50% - clamp(300px, 44vw, 560px))) scale(0.5);
+}
+
+.disc-slide.is-hidden-right {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(-50% + clamp(300px, 44vw, 560px))) scale(0.5);
+}
+
+.disc-shelf-line {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(26, 28, 29, 0.34) 22%, rgba(26, 28, 29, 0.34) 78%, transparent);
+  pointer-events: none;
+}
+
+.disc-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 8;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(26, 28, 29, 0.32);
+  color: var(--ink-deep);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.disc-nav:hover {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.disc-prev {
+  left: clamp(8px, 14vw, 170px);
+}
+
+.disc-next {
+  right: clamp(8px, 14vw, 170px);
+}
+
+.disc-cta-wrap {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.disc-price-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.disc-price-now {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.disc-price-was {
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.disc-off-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: var(--terracotta);
+  color: #ffffff;
+}
+
+.disc-add-btn {
+  padding: 11px 32px;
+  border: 1.5px solid var(--ink-deep);
+  background: #ffffff;
+  color: var(--ink-deep);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.disc-add-btn:hover {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.disc-dots {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.disc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(26, 28, 29, 0.22);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.disc-dot.is-active {
+  width: 22px;
+  background: var(--terracotta);
+}
+
+/* =========================================
+   3. BEST SELLERS
+   Blends directly on sampled #E6E0CE cream; cards stay crisp white
 ========================================= */
 .bridge-section {
   position: relative;
-  background: linear-gradient(180deg, var(--bg) 0%, #f5f4ef 18%, var(--surface) 58%);
-  padding: clamp(56px, 7vw, 96px) 0 clamp(64px, 8vw, 108px);
+  background: var(--bg);
+  padding: clamp(44px, 6vw, 72px) 0 clamp(64px, 8vw, 108px);
 }
 
 .kicker {
@@ -586,11 +839,11 @@ img {
 .product-media {
   height: 220px;
   margin-bottom: 16px;
-  background: var(--surface-low);
+  background: #f3f0e7;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 16px;
   overflow: hidden;
 }
 
@@ -798,9 +1051,9 @@ img {
 }
 
 .bundle-shot {
-  background: #ffffff;
+  background: #f3f0e7;
   border: 1px solid var(--line);
-  padding: 10px;
+  padding: 14px;
   aspect-ratio: 3 / 4;
   display: flex;
   align-items: center;
@@ -834,7 +1087,7 @@ img {
    4. LIP PEPTIDE COMPLEX
 ========================================= */
 .section-lip {
-  background: #ffffff;
+  background: var(--bg);
   padding: clamp(56px, 7vw, 96px) 0;
   border-top: 1px solid var(--line);
 }
@@ -888,9 +1141,9 @@ img {
 }
 
 .lip-media {
-  background: var(--surface-low);
+  background: #f3f0e7;
   border: 1px solid var(--line);
-  padding: clamp(20px, 4vw, 40px);
+  padding: clamp(24px, 4vw, 44px);
   display: flex;
   align-items: center;
   justify-content: center;
