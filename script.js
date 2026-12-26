@@ -2,7 +2,7 @@
   "use strict";
 
   const DESKTOP_FRAMES = 105;
-  const MOBILE_FRAMES = 96;
+  const MOBILE_FRAMES = 115;
   const FREE_GIFT_THRESHOLD = 1399;
 
   // Core DOM refs
