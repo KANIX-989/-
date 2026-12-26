@@ -2,7 +2,7 @@
   "use strict";
 
   const DESKTOP_FRAMES = 105;
-  const MOBILE_FRAMES = 115;
+  const MOBILE_FRAMES = 105;
   const FREE_GIFT_THRESHOLD = 1399;
 
   // Core DOM refs
@@ -89,12 +89,17 @@
 
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = canvas.parentElement.clientWidth || window.innerWidth;
-    const height = canvas.parentElement.clientHeight || window.innerHeight;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const height = Math.max(1, Math.round(rect.height || window.innerHeight));
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     lastDrawnIndex = -1;
     renderFrame(Math.round(currentFrame));
@@ -122,32 +127,37 @@
     const img = findNearestLoaded(clamped);
     if (!img) return;
 
-    const vw = canvas.parentElement.clientWidth || window.innerWidth;
-    const vh = canvas.parentElement.clientHeight || window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const vw = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const vh = Math.max(1, Math.round(rect.height || window.innerHeight));
+
+    // Guard against backing-store mismatch (prevents horizontal/vertical squishing on resize or mobile URL bar shift)
+    const expectedW = Math.round(vw * dpr);
+    const expectedH = Math.round(vh * dpr);
+    if (canvas.width !== expectedW || canvas.height !== expectedH) {
+      canvas.width = expectedW;
+      canvas.height = expectedH;
+      canvas.style.width = `${vw}px`;
+      canvas.style.height = `${vh}px`;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     ctx.fillStyle = getBackdropColor();
     ctx.fillRect(0, 0, vw, vh);
 
     const imgRatio = img.naturalWidth / img.naturalHeight;
     const viewRatio = vw / vh;
 
+    // Pure aspect-ratio-preserving contain fit (never stretches or distorts!)
     let drawW;
     let drawH;
-    if (mode === "mobile") {
-      if (viewRatio < imgRatio) {
-        drawW = vw;
-        drawH = vw / imgRatio;
-      } else {
-        drawH = vh;
-        drawW = vh * imgRatio;
-      }
+    if (viewRatio > imgRatio) {
+      drawH = vh;
+      drawW = vh * imgRatio;
     } else {
-      if (viewRatio > imgRatio) {
-        drawH = vh;
-        drawW = vh * imgRatio;
-      } else {
-        drawW = vw;
-        drawH = vw / imgRatio;
-      }
+      drawW = vw;
+      drawH = vw / imgRatio;
     }
 
     const x = (vw - drawW) * 0.5;
@@ -642,20 +652,16 @@
     }
   });
 
-  let resizeTimer = null;
   window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const desired = isMobileViewport() ? "mobile" : "desktop";
-      if (desired !== mode) {
-        const progress = getScrollProgress();
-        preloadSequence(desired);
-        targetFrame = progress * (totalFrames - 1);
-        currentFrame = targetFrame;
-      }
-      resizeCanvas();
-      onScroll();
-    }, 120);
+    const desired = isMobileViewport() ? "mobile" : "desktop";
+    if (desired !== mode) {
+      const progress = getScrollProgress();
+      preloadSequence(desired);
+      targetFrame = progress * (totalFrames - 1);
+      currentFrame = targetFrame;
+    }
+    resizeCanvas();
+    onScroll();
   });
 
   window.addEventListener("scroll", onScroll, { passive: true });
