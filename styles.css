@@ -1,7 +1,7 @@
 :root {
   /* Scroll hero warm editorial palette */
   --bg: #eceee3;
-  --bg-mobile: #eae6da;
+  --bg-mobile: #edebdc;
   --bg-bridge: #f4f4ef;
   --terracotta: #b85832;
   --terracotta-dark: #9c4726;
@@ -1413,7 +1413,7 @@ img {
 
 @media (max-width: 768px), (orientation: portrait) {
   :root {
-    --bg: #eae6da;
+    --bg: #edebdc;
   }
   .sequence-section {
     height: 440vh;
