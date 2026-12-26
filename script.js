@@ -77,8 +77,8 @@
     const padded = String(index + 1).padStart(3, "0");
     if (useUpscaled) {
       return targetMode === "mobile"
-        ? `./upscaled/phone/ezgif-frame-${padded}.webp`
-        : `./upscaled/laptop/ezgif-frame-${padded}.webp`;
+        ? `./phone/ezgif-frame-${padded}.webp`
+        : `./laptop/ezgif-frame-${padded}.webp`;
     }
     return targetMode === "mobile"
       ? `./phone/ezgif-frame-${padded}.jpg`
