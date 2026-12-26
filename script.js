@@ -394,10 +394,22 @@
     });
   }
 
+  // On mobile view, slow down scroll pacing specifically between chapters 03 -> 04 -> 05
+  function mapScrollToFrameProgress(progress) {
+    if (mode !== "mobile") return progress;
+    // Scroll 0.00 -> 0.36 covers frames 0% -> 50% (chapters 01 -> 03)
+    // Scroll 0.36 -> 1.00 covers frames 50% -> 100% (chapters 03 -> 04 -> 05, ~1.8x slower!)
+    if (progress <= 0.36) {
+      return (progress / 0.36) * 0.5;
+    }
+    return 0.5 + ((progress - 0.36) / 0.64) * 0.5;
+  }
+
   function onScroll() {
     const progress = getScrollProgress();
-    targetFrame = progress * (totalFrames - 1);
-    updateUI(progress);
+    const mapped = mapScrollToFrameProgress(progress);
+    targetFrame = mapped * (totalFrames - 1);
+    updateUI(mapped);
   }
 
   function tick() {
@@ -423,8 +435,11 @@
         return;
       }
       const maxScroll = Math.max(1, sequenceSection.offsetHeight - window.innerHeight);
+      const scrollFraction = mode === "mobile"
+        ? (target <= 0.5 ? (target / 0.5) * 0.36 : 0.36 + ((target - 0.5) / 0.5) * 0.64)
+        : target;
       window.scrollTo({
-        top: sequenceSection.offsetTop + target * maxScroll,
+        top: sequenceSection.offsetTop + scrollFraction * maxScroll,
         behavior: "smooth",
       });
     });
