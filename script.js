@@ -645,7 +645,232 @@
 
   window.addEventListener("scroll", onScroll, { passive: true });
 
+  // =========================================
+  // OUR DISCOUNTED PRODUCTS COVERFLOW CAROUSEL
+  // =========================================
+  const discountedProducts = [
+    {
+      id: "vitamin-b5",
+      title: "Vitamin B5 10% Moisturizer",
+      sub: "Lightweight & Oil Free · 50g",
+      price: 297,
+      was: 349,
+      off: "15% OFF",
+      img: "./assets/cutouts/vitamin-b5.webp",
+      fallback: "./stitch_boring_and_basic_website/stitch_boring_and_basic_website/a_clean_professional_skincare_moisturizer_tube_in_minimalist_style_exactly_like/screen.png",
+    },
+    {
+      id: "niacinamide-serum",
+      title: "Niacinamide 10% Face Serum",
+      sub: "Matmarine + Zinc · Regulates Sebum · 30ml",
+      price: 509,
+      was: 599,
+      off: "15% OFF",
+      img: "./assets/cutouts/niacinamide-serum.webp",
+      fallback: "./stitch_boring_and_basic_website/stitch_boring_and_basic_website/a_clean_professional_skincare_serum_bottle_in_minimalist_style_exactly_like_the/screen.png",
+    },
+    {
+      id: "salicylic-cleanser",
+      title: "Salicylic Acid + LHA 2% Cleanser",
+      sub: "Reduces Sebum & Acne · 100ml",
+      price: 254,
+      was: 299,
+      off: "15% OFF",
+      img: "./assets/cutouts/salicylic-cleanser.webp",
+      fallback: "./stitch_boring_and_basic_website/stitch_boring_and_basic_website/a_clean_professional_skincare_cleanser_bottle_in_minimalist_style_exactly_like_1/screen.png",
+    },
+    {
+      id: "spf-50",
+      title: "SPF 50 Sunscreen",
+      sub: "Broad Spectrum PA++++ · 50g",
+      price: 339,
+      was: 399,
+      off: "15% OFF",
+      img: "./assets/cutouts/spf-50.webp",
+      fallback: "./stitch_boring_and_basic_website/stitch_boring_and_basic_website/a_clean_professional_skincare_sunscreen_tube_in_minimalist_style_exactly_like/screen.png",
+    },
+    {
+      id: "lip-peptide-mask",
+      title: "Lip Peptide Complex 2.5% Lip Mask",
+      sub: "Pycnogenol + Tripeptide-1 + HA · 10g",
+      price: 399,
+      was: 499,
+      off: "20% OFF",
+      img: "./assets/cutouts/lip-peptide.webp",
+      fallback: "./stitch_boring_and_basic_website/stitch_boring_and_basic_website/a_clean_professional_skincare_lip_mask_tube_in_minimalist_style_exactly_like/screen.png",
+    },
+    {
+      id: "kojic-lotion",
+      title: "Kojic + Mandelic 2.5% Body Lotion",
+      sub: "Evens Skin Tone & Pigmentation · 180g",
+      price: 379,
+      was: 449,
+      off: "16% OFF",
+      img: "./assets/cutouts/kojic-lotion.webp",
+      fallback: "./stitch_boring_and_basic_website/stitch_boring_and_basic_website/a_clean_professional_skincare_body_lotion_bottle_in_minimalist_style_exactly/screen.png",
+    },
+  ];
+
+  const discTrack = document.getElementById("discTrack");
+  const discDots = document.getElementById("discDots");
+  const discPrevBtn = document.getElementById("discPrevBtn");
+  const discNextBtn = document.getElementById("discNextBtn");
+  const discActiveTitle = document.getElementById("discActiveTitle");
+  const discActiveSub = document.getElementById("discActiveSub");
+  const discActiveMeta = document.querySelector(".disc-active-meta");
+  const discPriceNow = document.getElementById("discPriceNow");
+  const discPriceWas = document.getElementById("discPriceWas");
+  const discOffPill = document.getElementById("discOffPill");
+  const discAddBtn = document.getElementById("discAddBtn");
+  const discShowcase = document.getElementById("discShowcase");
+  const discStage = document.getElementById("discStage");
+
+  let discIndex = 0;
+  let discTimer = null;
+  let discSlideEls = [];
+  let discDotEls = [];
+
+  function initDiscountedCarousel() {
+    if (!discTrack || !discDots) return;
+    discTrack.innerHTML = "";
+    discDots.innerHTML = "";
+
+    discSlideEls = discountedProducts.map((p, i) => {
+      const slide = document.createElement("div");
+      slide.className = "disc-slide";
+      const img = document.createElement("img");
+      img.src = p.img;
+      img.alt = p.title;
+      img.loading = "eager";
+      img.onerror = () => {
+        if (!img.dataset.fb) {
+          img.dataset.fb = "1";
+          img.src = p.fallback;
+        }
+      };
+      slide.appendChild(img);
+      slide.addEventListener("click", () => {
+        if (i !== discIndex) {
+          setDiscIndex(i);
+          restartDiscAuto();
+        }
+      });
+      discTrack.appendChild(slide);
+      return slide;
+    });
+
+    discDotEls = discountedProducts.map((p, i) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "disc-dot";
+      dot.setAttribute("aria-label", `Show ${p.title}`);
+      dot.addEventListener("click", () => {
+        setDiscIndex(i);
+        restartDiscAuto();
+      });
+      discDots.appendChild(dot);
+      return dot;
+    });
+
+    updateDiscSlides(false);
+    restartDiscAuto();
+  }
+
+  function updateDiscSlides(animateMeta = true) {
+    const n = discountedProducts.length;
+    discSlideEls.forEach((el, i) => {
+      el.classList.remove("is-center", "is-prev", "is-next", "is-hidden-left", "is-hidden-right");
+      const diff = (i - discIndex + n) % n;
+      if (diff === 0) {
+        el.classList.add("is-center");
+      } else if (diff === 1) {
+        el.classList.add("is-next");
+      } else if (diff === n - 1) {
+        el.classList.add("is-prev");
+      } else if (diff <= n / 2) {
+        el.classList.add("is-hidden-right");
+      } else {
+        el.classList.add("is-hidden-left");
+      }
+    });
+
+    discDotEls.forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === discIndex);
+    });
+
+    const active = discountedProducts[discIndex];
+    const applyText = () => {
+      if (discActiveTitle) discActiveTitle.textContent = active.title;
+      if (discActiveSub) discActiveSub.textContent = active.sub;
+      if (discPriceNow) discPriceNow.textContent = `₹${active.price}`;
+      if (discPriceWas) discPriceWas.textContent = `₹${active.was}`;
+      if (discOffPill) discOffPill.textContent = active.off;
+      if (discActiveMeta) discActiveMeta.classList.remove("is-changing");
+    };
+
+    if (animateMeta && discActiveMeta) {
+      discActiveMeta.classList.add("is-changing");
+      setTimeout(applyText, 160);
+    } else {
+      applyText();
+    }
+  }
+
+  function setDiscIndex(next) {
+    const n = discountedProducts.length;
+    discIndex = (next + n) % n;
+    updateDiscSlides(true);
+  }
+
+  function restartDiscAuto() {
+    clearInterval(discTimer);
+    discTimer = setInterval(() => setDiscIndex(discIndex + 1), 4200);
+  }
+
+  if (discPrevBtn) {
+    discPrevBtn.addEventListener("click", () => {
+      setDiscIndex(discIndex - 1);
+      restartDiscAuto();
+    });
+  }
+  if (discNextBtn) {
+    discNextBtn.addEventListener("click", () => {
+      setDiscIndex(discIndex + 1);
+      restartDiscAuto();
+    });
+  }
+  if (discAddBtn) {
+    discAddBtn.addEventListener("click", () => {
+      const p = discountedProducts[discIndex];
+      addItem({
+        id: p.id,
+        title: p.title,
+        price: p.price,
+        meta: p.sub,
+        img: p.fallback,
+      });
+    });
+  }
+  if (discShowcase) {
+    discShowcase.addEventListener("mouseenter", () => clearInterval(discTimer));
+    discShowcase.addEventListener("mouseleave", restartDiscAuto);
+  }
+  if (discStage) {
+    let touchX = 0;
+    discStage.addEventListener("touchstart", (e) => {
+      touchX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    discStage.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) {
+        setDiscIndex(dx < 0 ? discIndex + 1 : discIndex - 1);
+        restartDiscAuto();
+      }
+    }, { passive: true });
+  }
+
   // Boot
+  initDiscountedCarousel();
   renderCart();
   resizeCanvas();
   preloadSequence(mode);
